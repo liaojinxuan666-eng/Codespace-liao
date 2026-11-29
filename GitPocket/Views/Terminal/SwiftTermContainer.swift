@@ -35,9 +35,11 @@ final class TerminalSessionController: ObservableObject {
     }
 
     func connect(profile: TerminalProfile) {
-        let dims = terminalView?.terminalDimensions ?? (cols: 80, rows: 24)
-        let cols = dims.cols > 0 ? dims.cols : 80
-        let rows = dims.rows > 0 ? dims.rows : 24
+        let rawCols = terminalView?.terminalDimensions.cols ?? 80
+        let rawRows = terminalView?.terminalDimensions.rows ?? 24
+        let cols = rawCols > 0 ? rawCols : 80
+        let rows = rawRows > 0 ? rawRows : 24
+
         terminalView?.feedSender.feed(text: "\u{001B}[36m[GitPocket] 正在连接 \(profile.name)...\u{001B}[0m\r\n")
         client.connect(profile: profile, cols: cols, rows: rows)
         _ = terminalView?.becomeFirstResponder()
