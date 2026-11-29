@@ -52,6 +52,22 @@ struct Repository: Codable, Identifiable, Equatable, Hashable {
         case htmlUrl = "html_url"
     }
 
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        fullName = try c.decode(String.self, forKey: .fullName)
+        owner = try c.decode(RepositoryOwner.self, forKey: .owner)
+        isPrivate = try c.decodeIfPresent(Bool.self, forKey: .isPrivate) ?? false
+        description = try c.decodeIfPresent(String.self, forKey: .description)
+        language = try c.decodeIfPresent(String.self, forKey: .language)
+        stargazersCount = try c.decodeIfPresent(Int.self, forKey: .stargazersCount) ?? 0
+        forksCount = try c.decodeIfPresent(Int.self, forKey: .forksCount) ?? 0
+        defaultBranch = try c.decodeIfPresent(String.self, forKey: .defaultBranch) ?? "main"
+        updatedAt = try c.decodeIfPresent(String.self, forKey: .updatedAt)
+        htmlUrl = try c.decodeIfPresent(String.self, forKey: .htmlUrl) ?? ""
+    }
+
     static func == (lhs: Repository, rhs: Repository) -> Bool {
         lhs.id == rhs.id
     }
@@ -186,6 +202,18 @@ struct Codespace: Codable, Identifiable, Equatable {
         case gitStatus = "git_status"
         case webUrl = "web_url"
         case lastUsedAt = "last_used_at"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        displayName = try c.decodeIfPresent(String.self, forKey: .displayName)
+        state = try c.decodeIfPresent(String.self, forKey: .state) ?? "Unknown"
+        repository = try c.decode(Repository.self, forKey: .repository)
+        machine = try c.decodeIfPresent(CodespaceMachine.self, forKey: .machine)
+        gitStatus = try c.decodeIfPresent(CodespaceGitStatus.self, forKey: .gitStatus)
+        webUrl = try c.decodeIfPresent(String.self, forKey: .webUrl)
+        lastUsedAt = try c.decodeIfPresent(String.self, forKey: .lastUsedAt)
     }
 
     var isRunning: Bool {
